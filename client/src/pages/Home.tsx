@@ -94,6 +94,14 @@ export default function Home() {
             {isAuthenticated ? (
               <>
                 <Button 
+                  onClick={() => setLocation("/create-community")} 
+                  variant="outline"
+                  className="gap-1 sm:gap-2 border-primary/30 hover:bg-primary/5 text-xs sm:text-sm px-2 sm:px-4 py-1 sm:py-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span className="hidden sm:inline">مجتمع</span>
+                </Button>
+                <Button 
                   onClick={() => setLocation("/create")} 
                   className="gap-1 sm:gap-2 bg-primary hover:bg-primary/90 text-xs sm:text-sm px-2 sm:px-4 py-1 sm:py-2"
                 >
