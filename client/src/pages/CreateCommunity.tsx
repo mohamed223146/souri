@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { ArrowRight } from "lucide-react";
 
 export default function CreateCommunity() {
   const { isAuthenticated } = useAuth();
@@ -54,68 +55,96 @@ export default function CreateCommunity() {
   };
 
   return (
-    <div className="min-h-screen bg-background py-8">
-      <div className="container max-w-2xl mx-auto px-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>إنشاء مجتمع جديد</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">اسم المجتمع</label>
-                <Input
-                  placeholder="مثال: السياسة السورية"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={100}
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  سيصبح: r/{name.trim().toLowerCase().replace(/\s+/g, "-")}
-                </p>
-              </div>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-gradient-to-b from-primary/5 to-transparent border-b border-border/50 backdrop-blur-sm">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setLocation("/")}>
+            <img src="/eagle-logo.jpg" alt="Souri Logo" className="h-10 w-10 rounded-lg" />
+            <div>
+              <h1 className="text-2xl font-bold text-primary">سوري</h1>
+              <p className="text-xs text-muted-foreground">منصة المحتوى السوري</p>
+            </div>
+          </div>
+        </div>
+      </header>
 
-              <div>
-                <label className="block text-sm font-medium mb-2">اسم العرض</label>
-                <Input
-                  placeholder="اسم المجتمع الذي سيظهر للمستخدمين"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  maxLength={100}
-                />
-              </div>
+      <main className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto">
+          <Button
+            variant="ghost"
+            onClick={() => setLocation("/communities")}
+            className="mb-6 text-muted-foreground hover:text-primary"
+          >
+            <ArrowRight className="h-4 w-4 ml-2" />
+            العودة إلى المجتمعات
+          </Button>
 
-              <div>
-                <label className="block text-sm font-medium mb-2">الوصف</label>
-                <Textarea
-                  placeholder="وصف المجتمع (اختياري)"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={4}
-                />
-              </div>
+          <Card className="border-primary/20">
+            <CardHeader className="border-b border-border/30">
+              <CardTitle className="text-3xl text-primary">إنشاء مجتمع جديد</CardTitle>
+              <p className="text-muted-foreground mt-2">أنشئ مجتمعك الخاص وشارك المحتوى مع الآخرين</p>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-sm font-semibold mb-2 text-foreground">اسم المجتمع</label>
+                  <Input
+                    placeholder="مثال: السياسة السورية"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={100}
+                    className="border-primary/20 focus:border-primary"
+                  />
+                  <p className="text-xs text-muted-foreground mt-2">
+                    سيصبح: <span className="text-primary font-semibold">r/{name.trim().toLowerCase().replace(/\s+/g, "-") || "اسم-المجتمع"}</span>
+                  </p>
+                </div>
 
-              <div className="flex gap-2 pt-4">
-                <Button
-                  type="submit"
-                  disabled={isSubmitting || !name.trim() || !displayName.trim()}
-                  className="flex-1"
-                >
-                  {isSubmitting ? "جاري الإنشاء..." : "إنشاء مجتمع"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setLocation("/communities")}
-                  className="flex-1"
-                >
-                  إلغاء
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2 text-foreground">اسم العرض</label>
+                  <Input
+                    placeholder="اسم المجتمع الذي سيظهر للمستخدمين"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    maxLength={100}
+                    className="border-primary/20 focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold mb-2 text-foreground">الوصف</label>
+                  <Textarea
+                    placeholder="وصف المجتمع وأهدافه (اختياري)"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={4}
+                    className="border-primary/20 focus:border-primary"
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-4">
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting || !name.trim() || !displayName.trim()}
+                    className="flex-1 bg-primary hover:bg-primary/90"
+                  >
+                    {isSubmitting ? "جاري الإنشاء..." : "إنشاء المجتمع"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setLocation("/communities")}
+                    className="flex-1 border-primary/30 hover:bg-primary/5"
+                  >
+                    إلغاء
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
     </div>
   );
 }

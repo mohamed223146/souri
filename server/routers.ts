@@ -229,6 +229,43 @@ export const appRouter = router({
         }
       }),
   }),
+
+  invitations: router({
+    create: protectedProcedure
+      .input(z.object({
+        communityId: z.number(),
+        invitedEmail: z.string().email(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const community = await db.getCommunityById(input.communityId);
+        if (!community) throw new TRPCError({ code: "NOT_FOUND", message: "Community not found" });
+
+        return db.createInvitation({
+          communityId: input.communityId,
+          invitedEmail: input.invitedEmail,
+          invitedBy: ctx.user.id,
+          status: "pending",
+        });
+      }),
+
+    getByCommunity: publicProcedure
+      .input(z.number())
+      .query(async ({ input }) => {
+        return db.getInvitationsByCommunity(input);
+      }),
+
+    updateStatus: protectedProcedure
+      .input(z.object({
+        invitationId: z.number(),
+        status: z.enum(["accepted", "rejected"]),
+      }))
+      .mutation(async ({ input }) => {
+        const invitation = await db.getInvitationById(input.invitationId);
+        if (!invitation) throw new TRPCError({ code: "NOT_FOUND" });
+        await db.updateInvitation(input.invitationId, input.status);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

@@ -1,6 +1,6 @@
 import { eq, desc, and, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, posts, comments, communities, votes, communityMembers } from "../drizzle/schema";
+import { InsertUser, users, posts, comments, communities, votes, communityMembers, invitations } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -228,4 +228,32 @@ export async function deleteVote(id: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.delete(votes).where(eq(votes.id, id));
+}
+
+
+// Invitations queries
+export async function createInvitation(invitation: typeof invitations.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(invitations).values(invitation);
+  return result[0];
+}
+
+export async function getInvitationsByCommunity(communityId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(invitations).where(eq(invitations.communityId, communityId)).orderBy(desc(invitations.createdAt));
+}
+
+export async function getInvitationById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(invitations).where(eq(invitations.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateInvitation(id: number, status: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(invitations).set({ status: status as any }).where(eq(invitations.id, id));
 }

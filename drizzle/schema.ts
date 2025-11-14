@@ -113,3 +113,19 @@ export const communityMembers = mysqlTable("communityMembers", {
 
 export type CommunityMember = typeof communityMembers.$inferSelect;
 export type InsertCommunityMember = typeof communityMembers.$inferInsert;
+
+/**
+ * Invitations table
+ */
+export const invitations = mysqlTable("invitations", {
+  id: int("id").autoincrement().primaryKey(),
+  communityId: int("communityId").notNull(),
+  invitedEmail: varchar("invitedEmail", { length: 320 }).notNull(),
+  invitedBy: int("invitedBy").notNull(),
+  status: mysqlEnum("status", ["pending", "accepted", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  expiresAt: timestamp("expiresAt"),
+});
+
+export type Invitation = typeof invitations.$inferSelect;
+export type InsertInvitation = typeof invitations.$inferInsert;
