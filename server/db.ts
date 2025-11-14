@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, posts, comments, communities, votes, communityMembers } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,143 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Posts queries
+export async function getPosts(limit: number = 20, offset: number = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(posts).orderBy(desc(posts.createdAt)).limit(limit).offset(offset);
+}
+
+export async function getPostsByCommunity(communityId: number, limit: number = 20, offset: number = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(posts).where(eq(posts.communityId, communityId)).orderBy(desc(posts.createdAt)).limit(limit).offset(offset);
+}
+
+export async function getPostById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createPost(post: typeof posts.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(posts).values(post);
+  return result[0];
+}
+
+export async function updatePost(id: number, data: Partial<typeof posts.$inferInsert>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(posts).set(data).where(eq(posts.id, id));
+}
+
+export async function deletePost(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(posts).where(eq(posts.id, id));
+}
+
+// Comments queries
+export async function getCommentsByPost(postId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(comments).where(eq(comments.postId, postId)).orderBy(desc(comments.createdAt));
+}
+
+export async function getCommentById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(comments).where(eq(comments.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createComment(comment: typeof comments.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(comments).values(comment);
+  return result[0];
+}
+
+export async function updateComment(id: number, data: Partial<typeof comments.$inferInsert>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(comments).set(data).where(eq(comments.id, id));
+}
+
+export async function deleteComment(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(comments).where(eq(comments.id, id));
+}
+
+// Communities queries
+export async function getCommunities(limit: number = 20, offset: number = 0) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(communities).orderBy(desc(communities.createdAt)).limit(limit).offset(offset);
+}
+
+export async function getCommunityByName(name: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(communities).where(eq(communities.name, name)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getCommunityById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(communities).where(eq(communities.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createCommunity(community: typeof communities.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(communities).values(community);
+  return result[0];
+}
+
+// Votes queries
+export async function getUserVoteOnPost(userId: number, postId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(votes).where(and(eq(votes.userId, userId), eq(votes.postId, postId))).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserVoteOnComment(userId: number, commentId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(votes).where(and(eq(votes.userId, userId), eq(votes.commentId, commentId))).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createVote(vote: typeof votes.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(votes).values(vote);
+  return result[0];
+}
+
+export async function updateVote(id: number, voteType: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(votes).set({ voteType: voteType as any }).where(eq(votes.id, id));
+}
+
+export async function deleteVote(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(votes).where(eq(votes.id, id));
+}
